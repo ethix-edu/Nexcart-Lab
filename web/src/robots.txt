@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /backup_old_site.zip
+Disallow: /phpinfo.php
+Disallow: /cgi-bin/
