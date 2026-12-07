@@ -1,0 +1,38 @@
+services:
+  nexcart-db:
+    image: mysql:8.0
+    container_name: nexcart-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass_dev
+      MYSQL_DATABASE: nexcart
+      MYSQL_USER: nexcart_app
+      MYSQL_PASSWORD: nexcart_app_pw
+    ports:
+      - "3306:3306"          # exposed on purpose - recon/nmap practice
+    volumes:
+      - ./server/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - nexcart-net
+    # NOTE: no named volume for data -> every `docker compose down` + `up`
+    # gives you a 100% fresh, uncompromised database. That's the "reset".
+
+  nexcart-web:
+    build:
+      context: ./server/web
+    container_name: nexcart-web
+    restart: unless-stopped
+    depends_on:
+      - nexcart-db
+    ports:
+      - "8080:80"
+    networks:
+      - nexcart-net
+    # NOTE: no volume mount for /var/www/html either -> the site's files
+    # live only in the image/container writable layer. Deface it, delete
+    # it, do whatever you want to it - recreating the container restores
+    # the pristine copy baked into the image.
+
+networks:
+  nexcart-net:
+    driver: bridge
